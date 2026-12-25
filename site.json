@@ -1,0 +1,16 @@
+{
+  "name": "watch.ayvo-home.eu",
+  "files": {
+    "/": "index.html",
+    "/anmeldung": "index.html",
+    "/app.css": "app.css",
+    "/watch.css": "watch.css",
+    "/watch.js": "watch.js",
+    "/logo.png": "assets/mark.png",
+    "/favicon.png": "assets/ayvo.png",
+    "/apple-touch-icon.png": "assets/apple-touch-icon.png",
+    "/figtree.woff2": "assets/figtree.woff2",
+    "/ayvo-standard.woff2": "assets/ayvo-standard.woff2"
+  },
+  "headers": { "X-Robots-Tag": "noindex" }
+}
