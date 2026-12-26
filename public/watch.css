@@ -46,6 +46,11 @@ ul { list-style: none; }
 .w-empty .w-tile { margin: 0 auto 16px; }
 .w-auto { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 14px 12px; }
 .w-auto p { color: var(--muted); font-size: 13.5px; margin: 4px 0 10px; }
+/* Kennung aus 8 Buchstaben */
+.w-id { margin-right: 8px; color: var(--text-2); font-weight: 600; letter-spacing: .08em; }
+.w-code { display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0; padding: 0 14px; border: 0; border-radius: 999px; background: var(--raise); color: var(--text); font-size: 14px; font-weight: 600; letter-spacing: .12em; cursor: pointer; transition: background .15s; }
+.w-code:hover { background: var(--raise-2); }
+.w-code .icon { width: 16px; height: 16px; color: var(--muted); }
 .w-auto b { font-weight: 600; overflow-wrap: anywhere; }
 
 .w-detail { outline: none; min-width: 0; }

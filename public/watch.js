@@ -38,6 +38,8 @@ function due(i) {
   const left = i.due - Date.now(), all = D.severity[i.sev].days * DAY, n = Math.floor(Math.abs(left) / DAY);
   return { late: left < 0, part: Math.min(1, Math.max(0.03, 1 - left / all)), text: left < 0 ? (n ? `${days(n)} drüber` : 'heute abgelaufen') : n ? `noch ${days(n)}` : 'endet heute' };
 }
+/** Kennung des Fehlers: Tippen kopiert sie. */
+const chip = (c) => c && h('button', { class: 'w-code', type: 'button', 'aria-label': `Kennung ${c} kopieren`, onclick: () => navigator.clipboard.writeText(c).then(() => toast('Kennung kopiert'), () => toast('Kopieren hat nicht geklappt')) }, h('span', {}, c), ico('copy'));
 function bar(i) { const d = due(i), fill = h('i', { class: d.done ? 's-ok' : `s-${d.late ? 'kritisch' : i.sev}` }); requestAnimationFrame(() => { fill.style.width = `${d.part * 100}%`; }); return h('span', { class: 'w-bar', 'aria-hidden': 'true' }, fill); }
 const tile = (i) => h('span', { class: `w-tile ${i.status === 'behoben' ? 's-ok' : `s-${i.sev}`}` }, ico(i.status === 'behoben' ? 'check' : ['kritisch', 'hoch'].includes(i.sev) ? 'alert' : 'bug'));
 
@@ -58,7 +60,7 @@ function renderList() {
   const list = D.items.filter(inTab).sort(rank);
   $('#list').replaceChildren(list.length ? h('ul', { class: 'w-list' }, list.map((i) => { const d = due(i);
     return h('li', {}, h('button', { class: 'w-row', type: 'button', 'aria-current': String(open === i.nr), onclick: () => go(i.nr) }, tile(i),
-      h('span', {}, h('b', {}, i.title), h('small', {}, `W-${i.nr}, ${i.system}${sec ? `, von ${i.by}` : ''}`)),
+      h('span', {}, h('b', {}, i.title), h('small', {}, i.code && h('span', { class: 'w-id' }, i.code), `W-${i.nr}, ${i.system}${sec ? `, von ${i.by}` : ''}`)),
       h('span', { class: 'w-side' }, h('span', { class: `w-due${d.late ? ' late' : ''}` }, d.done ? d.text : `${D.status[i.status]}, ${d.text}`), bar(i)))); }))
     : empty(tab === 'fertig' ? ['Noch nichts erledigt', 'Behobene Meldungen und solche, die sich als harmlos herausgestellt haben, findest du später hier.'] : sec ? ['Nichts offen', 'Sobald jemand eine Schwachstelle meldet, steht sie hier und in #security-news.'] : ['Noch nichts gemeldet', 'Dir ist etwas aufgefallen, zum Beispiel eine Seite, die zu viel zeigt? Melde es lieber einmal zu viel.']));
 }
@@ -67,7 +69,7 @@ function autoList() {
   if (!D.scan.items.length) return empty(['Keine offenen Funde', D.scan.at ? `Zuletzt geprüft: ${when(D.scan.at)}. Der Bot prüft alle 6 Stunden.` : 'Es lief noch keine Prüfung.']);
   const order = Object.keys(D.severity);
   return h('ul', { class: 'w-list' }, [...D.scan.items].sort((a, b) => order.indexOf(a.sev) - order.indexOf(b.sev)).map((f) => h('li', { class: 'w-auto' }, h('span', { class: `w-tile s-${f.sev}` }, ico('shield')),
-    h('div', {}, h('b', {}, f.title), h('p', {}, f.fix, ' ', f.url && h('a', { class: 'w-link', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, 'Mehr dazu')),
+    h('div', {}, h('b', {}, f.title), chip(f.code), h('p', {}, f.fix, ' ', f.url && h('a', { class: 'w-link', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, 'Mehr dazu')),
       h('button', { class: 'btn', type: 'button', onclick: (e) => (f.nr ? go(f.nr) : act(e.currentTarget, 'adopt', { key: f.key }, 'Übernommen', (i) => { tab = 'offen'; go(i.nr); })) }, f.nr ? `W-${f.nr} öffnen` : 'Ich kümmere mich darum')))));
 }
 
@@ -92,7 +94,7 @@ function renderDetail() {
   const removeBtn = h('button', { class: 'btn btn-danger', type: 'button', onclick: (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Wirklich endgültig löschen?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Meldung löschen'; }, 4000); return; } act(b, `${at}remove`, {}, 'Gelöscht', () => { D.items = D.items.filter((x) => x.nr !== i.nr); go(null); }); } }, 'Meldung löschen');
   box.replaceChildren(h('button', { class: 'btn w-back', type: 'button', onclick: () => go(null) }, ico('back'), 'Alle Meldungen'),
     h('article', { class: 'w-sheet' },
-      h('header', { class: 'w-title' }, tile(i), h('div', {}, h('h2', { tabIndex: -1 }, i.title), h('p', {}, `W-${i.nr}, ${i.system}, ${i.kind}`), h('p', {}, `Gemeldet von ${i.by} am ${day(i.at)}`))),
+      h('header', { class: 'w-title' }, tile(i), h('div', {}, h('h2', { tabIndex: -1 }, i.title), h('p', {}, `W-${i.nr}, ${i.system}, ${i.kind}`), h('p', {}, `Gemeldet von ${i.by} am ${day(i.at)}`), chip(i.code))),
       h('div', { class: 'w-frist' }, h('span', {}, `${D.severity[i.sev].name}, ${D.status[i.status]}`), h('span', { class: d.late ? 'late' : '' }, d.done ? (i.closedAt ? `seit ${day(i.closedAt)}` : '') : d.text)), bar(i),
       sec ? h('div', { class: 'w-work' }, field('Status', select(Object.entries(D.status), i.status, { onchange: (e) => act(e.target, `${at}change`, { status: e.target.value }, 'Status gespeichert').then((ok) => ok || render()) })),
         field('Stufe', select(Object.entries(D.severity).map(([k, s]) => [k, s.name]), i.sev, { onchange: (e) => act(e.target, `${at}change`, { sev: e.target.value }, 'Stufe gespeichert').then((ok) => ok || render()) })),
